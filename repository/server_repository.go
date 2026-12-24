@@ -87,11 +87,11 @@ func QueryServerByIdList(ctx context.Context, idList []int64) (resp []*modle.Str
 }
 
 func CreateServer(ctx context.Context, entity *modle.StreamServer) error {
-	return txctx.ExtractTx(ctx).Create(entity).Error
+	return txctx.ExtractTx(ctx).Model(&modle.StreamServer{}).Create(entity).Error
 }
 
 func UpdateServer(ctx context.Context, entity *modle.StreamServer) error {
-	return txctx.ExtractTx(ctx).Save(entity).Error
+	return txctx.ExtractTx(ctx).Model(&modle.StreamServer{}).Where("id = ?", entity.ID).Save(entity).Error
 }
 
 func BatchUpdateServer(ctx context.Context, entityList []*modle.StreamServer) error {
