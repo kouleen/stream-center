@@ -3,10 +3,10 @@ package repository
 import (
 	"context"
 
+	"github.com/kouleen/common/pkg/ctxutil"
 	"github.com/kouleen/common/pkg/mysql"
 	"github.com/kouleen/idl/kitex_gen/stream"
 	"github.com/kouleen/stream-center/modle"
-	"github.com/kouleen/stream-center/txctx"
 	"github.com/kouleen/stream-center/utils"
 	"gorm.io/gorm"
 )
@@ -99,9 +99,9 @@ func QueryClientHeaderByStreamId(ctx context.Context, streamId string) (resp *mo
 }
 
 func CreateClientHeader(ctx context.Context, entity *modle.StreamClientHeader) error {
-	return txctx.ExtractTx(ctx).Model(&modle.StreamClientHeader{}).Create(entity).Error
+	return ctxutil.ExtractTx(ctx).Model(&modle.StreamClientHeader{}).Create(entity).Error
 }
 
 func UpdateClientHeader(ctx context.Context, entity *modle.StreamClientHeader) error {
-	return txctx.ExtractTx(ctx).Model(&modle.StreamClientHeader{}).Where("id = ?", entity.ID).Save(entity).Error
+	return ctxutil.ExtractTx(ctx).Model(&modle.StreamClientHeader{}).Where("id = ?", entity.ID).Save(entity).Error
 }

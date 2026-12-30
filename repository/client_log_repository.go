@@ -3,10 +3,10 @@ package repository
 import (
 	"context"
 
+	"github.com/kouleen/common/pkg/ctxutil"
 	"github.com/kouleen/common/pkg/mysql"
 	"github.com/kouleen/idl/kitex_gen/stream"
 	"github.com/kouleen/stream-center/modle"
-	"github.com/kouleen/stream-center/txctx"
 	"github.com/kouleen/stream-center/utils"
 	"gorm.io/gorm"
 )
@@ -73,11 +73,11 @@ func QueryClientLogById(ctx context.Context, id int64) (resp *modle.StreamClient
 }
 
 func CreateClientLog(ctx context.Context, entity *modle.StreamClientLog) error {
-	return txctx.ExtractTx(ctx).Model(&modle.StreamClientLog{}).Create(entity).Error
+	return ctxutil.ExtractTx(ctx).Model(&modle.StreamClientLog{}).Create(entity).Error
 }
 
 func BatchDeleteClientLog(ctx context.Context, idList []int64) error {
-	return mysql.GetWriteMysqlDDB().WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	return ctxutil.ExtractTx(ctx).Model(&modle.StreamClientLog{}).Transaction(func(tx *gorm.DB) error {
 		if len(idList) > 0 {
 			if err := tx.Where("id in (?)", idList).Delete(&modle.StreamClientLog{}).Error; err != nil {
 				return err

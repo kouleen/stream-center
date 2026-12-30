@@ -3,10 +3,10 @@ package repository
 import (
 	"context"
 
+	"github.com/kouleen/common/pkg/ctxutil"
 	"github.com/kouleen/common/pkg/mysql"
 	"github.com/kouleen/idl/kitex_gen/stream"
 	"github.com/kouleen/stream-center/modle"
-	"github.com/kouleen/stream-center/txctx"
 	"github.com/kouleen/stream-center/utils"
 	"gorm.io/gorm"
 )
@@ -87,15 +87,15 @@ func QueryServerByIdList(ctx context.Context, idList []int64) (resp []*modle.Str
 }
 
 func CreateServer(ctx context.Context, entity *modle.StreamServer) error {
-	return txctx.ExtractTx(ctx).Model(&modle.StreamServer{}).Create(entity).Error
+	return ctxutil.ExtractTx(ctx).Model(&modle.StreamServer{}).Create(entity).Error
 }
 
 func UpdateServer(ctx context.Context, entity *modle.StreamServer) error {
-	return txctx.ExtractTx(ctx).Model(&modle.StreamServer{}).Where("id = ?", entity.ID).Save(entity).Error
+	return ctxutil.ExtractTx(ctx).Model(&modle.StreamServer{}).Where("id = ?", entity.ID).Save(entity).Error
 }
 
 func BatchUpdateServer(ctx context.Context, entityList []*modle.StreamServer) error {
-	return mysql.GetWriteMysqlDDB().WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	return ctxutil.ExtractTx(ctx).Model(&modle.StreamServer{}).Transaction(func(tx *gorm.DB) error {
 		for _, item := range entityList {
 			if err := tx.Model(&modle.StreamServer{}).Where("id = ?", item.ID).Save(item).Error; err != nil {
 				return err
